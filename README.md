@@ -2,6 +2,17 @@
 
 A secure Java Servlet & JSP web application with a MySQL backend for managing user accounts, contacts, profile images, and social media links.
 
+## Links
+
+- **GitHub Repository**: https://github.com/Shubham-agrahari21/Phone-book-Management-System
+- **Clone URL**: `https://github.com/Shubham-agrahari21/Phone-book-Management-System.git`
+- **Local Web App** (after starting server):
+  - Home: http://localhost:8080/
+  - Register: http://localhost:8080/register.jsp
+  - Login: http://localhost:8080/login.jsp
+  - Add Contact: http://localhost:8080/addContact.jsp
+  - Contact Directory: http://localhost:8080/viewContact.jsp
+
 ## Key Features
 
 - **Secure Authentication**: Salted `PBKDF2WithHmacSHA256` password hashing (with automatic legacy password upgrade on login), strong password rules, duplicate email prevention, session fixation rotation, `HttpOnly` cookies, and brute-force login lockout.
