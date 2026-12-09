@@ -11,28 +11,43 @@ import javax.servlet.http.HttpSession;
 
 import com.conn.DbConnect;
 import com.dao.ContactDAO;
+import com.entity.Contact;
+import com.entity.User;
+import com.security.ImageStorageUtil;
 
 @WebServlet("/delete")
-public class DeleteContact extends HttpServlet{
+public class DeleteContact extends HttpServlet {
 
 	@Override
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-	  int cid=Integer.parseInt(req.getParameter("cid"));
-		
-	  ContactDAO dao=new ContactDAO(DbConnect.getConn());
-	  
-	 boolean f= dao.deleteContactById(cid);
-	  HttpSession session=req.getSession();
-	 if(f) {
-		 
-		 session.setAttribute("succMsg","Contact Delete Succssfully..");
-		 resp.sendRedirect("viewContact.jsp");
-	 }else {
-		 session.setAttribute("failMsg","Something Wrong On Server..");
-		 resp.sendRedirect("viewContact.jsp");
-	 }
-	  
-	}
-	
+		HttpSession session = req.getSession();
+		User user = (User) session.getAttribute("user");
+		if (user == null) {
+			session.setAttribute("invalidMsg", "Login Please...");
+			resp.sendRedirect("login.jsp");
+			return;
+		}
 
+		int cid;
+		try {
+			cid = Integer.parseInt(req.getParameter("cid"));
+		} catch (NumberFormatException e) {
+			session.setAttribute("failMsg", "Invalid contact reference.");
+			resp.sendRedirect("viewContact.jsp");
+			return;
+		}
+
+		ContactDAO dao = new ContactDAO(DbConnect.getConn());
+		Contact existing = dao.getContactByIDAndUser(cid, user.getId());
+		boolean deleted = dao.deleteContactByIdAndUser(cid, user.getId());
+		if (deleted) {
+			if (existing != null && existing.getImage() != null) {
+				ImageStorageUtil.deleteIfExists(existing.getImage());
+			}
+			session.setAttribute("succMsg", "Contact Deleted Successfully..");
+		} else {
+			session.setAttribute("failMsg", "Unable to delete contact.");
+		}
+		resp.sendRedirect("viewContact.jsp");
+	}
 }

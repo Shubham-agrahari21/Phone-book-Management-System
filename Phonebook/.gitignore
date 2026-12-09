@@ -1,1 +1,4 @@
 /build/
+/target/
+/uploads/
+src/main/resources/db.properties
