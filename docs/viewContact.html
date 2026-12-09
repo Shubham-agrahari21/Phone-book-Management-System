@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Directory — PhoneBook Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="pb-body">
+  <div id="pbNavHost"></div>
+
+  <main class="pb-main">
+    <div class="container">
+      <div class="pb-toolbar">
+        <div>
+          <span class="pb-hero-chip mb-2" id="contactCountChip"><i class="fas fa-address-card"></i> 0 Saved Contacts</span>
+          <h2 class="text-white mb-0">Contact Directory</h2>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center" style="gap: 0.75rem; flex: 1 1 auto; justify-content: flex-end;">
+          <div class="pb-search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" id="contactSearch" class="form-control pb-input pb-search-input" placeholder="Search name, phone, email, social, note...">
+          </div>
+          <a href="addContact.html" class="pb-btn-primary">
+            <i class="fas fa-plus"></i> Add Contact
+          </a>
+        </div>
+      </div>
+
+      <div id="viewAlertHost"></div>
+      <div id="directoryBody"></div>
+    </div>
+  </main>
+
+  <div id="pbFooterHost"></div>
+
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+  <script>
+    PhoneBookApp.initPage();
+    var currentUser = PhoneBookApp.requireAuth();
+    PhoneBookApp.consumeFlash('viewAlertHost');
+
+    function renderDirectory() {
+      if (!currentUser) return;
+      var list = PhoneBookApp.getUserContacts(currentUser.id);
+      var chip = document.getElementById('contactCountChip');
+      var body = document.getElementById('directoryBody');
+      chip.innerHTML = '<i class="fas fa-address-card"></i> ' + list.length + ' Saved Contact' + (list.length === 1 ? '' : 's');
+
+      if (list.length === 0) {
+        body.innerHTML =
+          '<div class="pb-card p-5 text-center">' +
+          '<div class="pb-tile-icon pb-icon-mint mx-auto mb-3" style="width: 58px; height: 58px; font-size: 1.4rem;"><i class="fas fa-address-book"></i></div>' +
+          '<h4 class="text-white mb-2">Your directory is empty</h4>' +
+          '<p class="mb-4" style="color: var(--text-muted);">Start building your personal phonebook by adding your first contact with photo &amp; social links.</p>' +
+          '<a href="addContact.html" class="pb-btn-primary"><i class="fas fa-plus-circle"></i> Add First Contact</a>' +
+          '</div>';
+        return;
+      }
+
+      var gradients = [
+        'linear-gradient(135deg, #2dd4bf, #0ea5e9)',
+        'linear-gradient(135deg, #818cf8, #c084fc)',
+        'linear-gradient(135deg, #f59e0b, #fb7185)',
+        'linear-gradient(135deg, #34d399, #10b981)'
+      ];
+
+      var html = '<div class="pb-contact-grid" id="contactGrid">';
+      list.forEach(function (c, idx) {
+        var esc = PhoneBookApp.escapeHtml;
+        var name = esc(c.name || '');
+        var phno = esc(c.phno || '');
+        var email = esc(c.email || '');
+        var about = esc(c.about || '');
+        var initial = esc((c.name || '?').trim().slice(0, 1).toUpperCase() || '?');
+        var waHref = PhoneBookApp.safeSocialHref('whatsapp', c.whatsapp);
+        var liHref = PhoneBookApp.safeSocialHref('linkedin', c.linkedin);
+        var igHref = PhoneBookApp.safeSocialHref('instagram', c.instagram);
+        var twHref = PhoneBookApp.safeSocialHref('twitter', c.twitter);
+        var search = esc([c.name, c.phno, c.email, c.about, c.whatsapp, c.linkedin, c.instagram, c.twitter].join(' ').toLowerCase());
+
+        var avatarHtml = c.image
+          ? '<img src="' + esc(c.image) + '" alt="' + name + '" class="pb-avatar-img">'
+          : '<div class="pb-avatar" style="background: ' + gradients[idx % gradients.length] + ';">' + initial + '</div>';
+
+        var socialHtml = '';
+        if (waHref || liHref || igHref || twHref) {
+          socialHtml = '<div class="pb-social-pills">';
+          if (waHref) socialHtml += '<a href="' + esc(waHref) + '" target="_blank" rel="noopener noreferrer" class="pb-social-pill pb-social-wa"><i class="fab fa-whatsapp"></i> WhatsApp</a>';
+          if (liHref) socialHtml += '<a href="' + esc(liHref) + '" target="_blank" rel="noopener noreferrer" class="pb-social-pill pb-social-li"><i class="fab fa-linkedin"></i> LinkedIn</a>';
+          if (igHref) socialHtml += '<a href="' + esc(igHref) + '" target="_blank" rel="noopener noreferrer" class="pb-social-pill pb-social-ig"><i class="fab fa-instagram"></i> Instagram</a>';
+          if (twHref) socialHtml += '<a href="' + esc(twHref) + '" target="_blank" rel="noopener noreferrer" class="pb-social-pill pb-social-tw"><i class="fab fa-twitter"></i> X</a>';
+          socialHtml += '</div>';
+        }
+
+        html +=
+          '<article class="pb-contact-card" data-search="' + search + '">' +
+          '<div>' +
+          '<div class="d-flex align-items-center mb-3" style="gap: 0.85rem;">' + avatarHtml +
+          '<div style="min-width: 0;"><h5 class="text-white mb-0 text-truncate">' + name + '</h5>' +
+          '<span class="small" style="color: var(--text-muted);">Contact #' + c.id + '</span></div></div>' +
+          '<div class="pb-meta-row justify-content-between">' +
+          '<div class="d-flex align-items-center" style="gap: 0.6rem;"><i class="fas fa-phone-alt"></i>' +
+          '<a href="tel:' + phno + '" class="pb-mono text-white text-decoration-none">' + phno + '</a></div>' +
+          '<button type="button" class="pb-copy-btn" title="Copy phone number" data-phone="' + phno + '"><i class="far fa-copy"></i></button></div>' +
+          '<div class="pb-meta-row"><i class="fas fa-envelope"></i><a href="mailto:' + email + '" style="color: #cbd5e1;">' + email + '</a></div>' +
+          (about ? '<div class="pb-about-chip"><i class="fas fa-sticky-note mr-1" style="color: var(--accent-amber);"></i> ' + about + '</div>' : '') +
+          socialHtml +
+          '</div>' +
+          '<div class="d-flex align-items-center mt-3 pt-3" style="gap: 0.6rem; border-top: 1px solid var(--border-subtle);">' +
+          '<a href="editcontact.html?cid=' + c.id + '" class="pb-btn-ghost flex-fill py-2"><i class="fas fa-pen"></i> Edit</a>' +
+          '<button type="button" class="pb-btn-danger flex-fill py-2 pb-delete-btn" data-cid="' + c.id + '"><i class="fas fa-trash-alt"></i> Delete</button>' +
+          '</div></article>';
+      });
+      html += '</div><div id="noSearchMatches" class="pb-card p-5 text-center d-none mt-3"><h5 class="text-white mb-1">No matching contacts</h5><p class="mb-0" style="color: var(--text-muted);">Try a different name, phone number, social handle, or keyword.</p></div>';
+      body.innerHTML = html;
+
+      body.querySelectorAll('.pb-copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!navigator.clipboard) return;
+          var icon = this.querySelector('i');
+          navigator.clipboard.writeText(this.getAttribute('data-phone')).then(function () {
+            if (icon) {
+              icon.className = 'fas fa-check';
+              setTimeout(function () { icon.className = 'far fa-copy'; }, 1200);
+            }
+          });
+        });
+      });
+
+      body.querySelectorAll('.pb-delete-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var cid = Number(this.getAttribute('data-cid'));
+          var all = PhoneBookApp.readJson(PhoneBookApp.CONTACTS_KEY, []);
+          var filtered = all.filter(function (item) {
+            return !(item.id === cid && item.userId === currentUser.id);
+          });
+          PhoneBookApp.writeJson(PhoneBookApp.CONTACTS_KEY, filtered);
+          PhoneBookApp.setFlash('success', 'Contact Deleted Successfully..');
+          PhoneBookApp.consumeFlash('viewAlertHost');
+          renderDirectory();
+        });
+      });
+    }
+
+    document.getElementById('contactSearch').addEventListener('input', function () {
+      var grid = document.getElementById('contactGrid');
+      var emptyBox = document.getElementById('noSearchMatches');
+      if (!grid) return;
+      var q = this.value.trim().toLowerCase();
+      var visible = 0;
+      grid.querySelectorAll('.pb-contact-card').forEach(function (card) {
+        var match = (card.getAttribute('data-search') || '').indexOf(q) !== -1;
+        card.style.display = match ? 'flex' : 'none';
+        if (match) visible++;
+      });
+      if (emptyBox) emptyBox.classList.toggle('d-none', visible > 0);
+    });
+
+    renderDirectory();
+  </script>
+</body>
+</html>

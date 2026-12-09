@@ -4,14 +4,14 @@ A secure Java Servlet & JSP web application with a MySQL backend for managing us
 
 ## Links
 
+- **Live Website (GitHub Pages)**: https://shubham-agrahari21.github.io/Phone-book-Management-System/
+  - Register: https://shubham-agrahari21.github.io/Phone-book-Management-System/register.html
+  - Login: https://shubham-agrahari21.github.io/Phone-book-Management-System/login.html
+  - Directory: https://shubham-agrahari21.github.io/Phone-book-Management-System/viewContact.html
 - **GitHub Repository**: https://github.com/Shubham-agrahari21/Phone-book-Management-System
 - **Clone URL**: `https://github.com/Shubham-agrahari21/Phone-book-Management-System.git`
-- **Local Web App** (after starting server):
-  - Home: http://localhost:8080/
-  - Register: http://localhost:8080/register.jsp
-  - Login: http://localhost:8080/login.jsp
-  - Add Contact: http://localhost:8080/addContact.jsp
-  - Contact Directory: http://localhost:8080/viewContact.jsp
+
+> **Note**: The GitHub Pages deployment in `docs/` runs an interactive browser-backed (`localStorage`) demo. The full Java Servlet/JSP + MySQL backend lives in `Phonebook/`.
 
 ## Key Features
 

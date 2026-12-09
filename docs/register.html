@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Register — PhoneBook Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="pb-body">
+  <div id="pbNavHost"></div>
+
+  <main class="pb-main d-flex align-items-center">
+    <div class="container">
+      <div class="pb-card pb-auth-split">
+        <div class="row no-gutters">
+          <div class="col-md-5 pb-auth-aside">
+            <div>
+              <span class="pb-hero-chip"><i class="fas fa-lock"></i> Secure Sign-Up</span>
+              <h2 class="text-white mb-3">Build your personal contact hub.</h2>
+              <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                Passwords are salted and hashed locally with Web Crypto SHA-256 in the GitHub Pages demo (and PBKDF2-HMAC-SHA256 in the Tomcat/MySQL backend).
+              </p>
+            </div>
+            <div class="pt-4">
+              <div class="small" style="color: var(--text-muted);">Already have an account?</div>
+              <a href="login.html" class="font-weight-bold" style="color: var(--accent-mint);">Sign in instead &rarr;</a>
+            </div>
+          </div>
+
+          <div class="col-md-7 p-4 p-md-5">
+            <h3 class="text-white mb-1">Create Account</h3>
+            <p class="mb-4" style="color: var(--text-muted); font-size: 0.92rem;">Use a unique email and a strong password.</p>
+
+            <div id="regAlertHost"></div>
+
+            <form id="registerForm">
+              <div class="form-group">
+                <label class="pb-label" for="regName">Full Name</label>
+                <input name="name" type="text" class="form-control pb-input" id="regName" minlength="2" maxlength="100" placeholder="e.g. Shubham Agrahari" required>
+              </div>
+              <div class="form-group">
+                <label class="pb-label" for="regEmail">Email Address</label>
+                <input name="email" type="email" class="form-control pb-input" id="regEmail" maxlength="150" placeholder="you@example.com" required>
+              </div>
+              <div class="form-group">
+                <label class="pb-label" for="regPassword">Password</label>
+                <div class="input-group">
+                  <input name="password" type="password" class="form-control pb-input" id="regPassword" minlength="8" maxlength="128" placeholder="Min 8 chars, mixed case, number &amp; symbol" required>
+                  <div class="input-group-append ml-2">
+                    <button type="button" class="pb-btn-ghost px-3" id="toggleRegPwd" title="Show or hide password">
+                      <i class="far fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="mt-2" style="height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+                  <div id="strengthBar" style="height: 100%; width: 0%; transition: width 0.2s ease, background 0.2s ease;"></div>
+                </div>
+                <div class="small mt-2" style="color: var(--text-muted); line-height: 1.5;">
+                  Must include: <span id="rLen">8+ chars</span> &middot; <span id="rUp">uppercase</span> &middot; <span id="rLow">lowercase</span> &middot; <span id="rNum">number</span> &middot; <span id="rSym">symbol</span>
+                </div>
+              </div>
+              <div class="form-group mb-4">
+                <label class="pb-label" for="regConfirm">Confirm Password</label>
+                <input name="confirmPassword" type="password" class="form-control pb-input" id="regConfirm" minlength="8" maxlength="128" placeholder="Re-enter your password" required>
+                <div class="small mt-1 d-none" id="matchHint" style="color: var(--accent-rose);">Passwords do not match.</div>
+              </div>
+              <button type="submit" class="pb-btn-primary btn-block py-2">
+                <i class="fas fa-user-plus"></i> Create Secure Account
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="pbFooterHost"></div>
+
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+  <script>
+    PhoneBookApp.initPage();
+    PhoneBookApp.consumeFlash('regAlertHost');
+
+    document.getElementById('toggleRegPwd').addEventListener('click', function () {
+      var input = document.getElementById('regPassword');
+      var icon = this.querySelector('i');
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.className = show ? 'far fa-eye-slash' : 'far fa-eye';
+    });
+
+    (function () {
+      var pwd = document.getElementById('regPassword');
+      var conf = document.getElementById('regConfirm');
+      var bar = document.getElementById('strengthBar');
+      var hint = document.getElementById('matchHint');
+
+      function mark(id, ok) {
+        var el = document.getElementById(id);
+        if (el) el.style.color = ok ? '#2dd4bf' : '#94a3b8';
+        return ok ? 1 : 0;
+      }
+
+      function updateStrength() {
+        var v = pwd.value || '';
+        var score = 0;
+        score += mark('rLen', v.length >= 8);
+        score += mark('rUp', /[A-Z]/.test(v));
+        score += mark('rLow', /[a-z]/.test(v));
+        score += mark('rNum', /[0-9]/.test(v));
+        score += mark('rSym', /[^a-zA-Z0-9\s]/.test(v));
+        bar.style.width = (score * 20) + '%';
+        bar.style.background = score <= 2 ? '#fb7185' : (score <= 4 ? '#f59e0b' : '#2dd4bf');
+        hint.classList.toggle('d-none', !conf.value || pwd.value === conf.value);
+      }
+
+      pwd.addEventListener('input', updateStrength);
+      conf.addEventListener('input', updateStrength);
+    })();
+
+    document.getElementById('registerForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var name = document.getElementById('regName').value.trim();
+      var email = document.getElementById('regEmail').value.trim().toLowerCase();
+      var pwd = document.getElementById('regPassword').value;
+      var conf = document.getElementById('regConfirm').value;
+      var alertHost = document.getElementById('regAlertHost');
+
+      if (name.length < 2) {
+        alertHost.innerHTML = '<div class="pb-alert-danger mb-3">Name must be at least 2 characters.</div>';
+        return;
+      }
+      var err = PhoneBookApp.validatePasswordStrength(pwd);
+      if (err) {
+        alertHost.innerHTML = '<div class="pb-alert-danger mb-3">' + PhoneBookApp.escapeHtml(err) + '</div>';
+        return;
+      }
+      if (pwd !== conf) {
+        alertHost.innerHTML = '<div class="pb-alert-danger mb-3">Password and Confirm Password do not match.</div>';
+        return;
+      }
+
+      var users = PhoneBookApp.readJson(PhoneBookApp.USERS_KEY, []);
+      if (users.some(function (u) { return u.email === email; })) {
+        alertHost.innerHTML = '<div class="pb-alert-danger mb-3">An account with this email already exists.</div>';
+        return;
+      }
+
+      var hash = await PhoneBookApp.hashWithSalt(pwd);
+      users.push({ id: Date.now(), name: name, email: email, passwordHash: hash });
+      PhoneBookApp.writeJson(PhoneBookApp.USERS_KEY, users);
+      this.reset();
+      alertHost.innerHTML = '<div class="pb-alert-success mb-3"><i class="fas fa-check-circle mr-2"></i>Account created securely. <a href="login.html" class="text-white font-weight-bold ml-1">Sign in &rarr;</a></div>';
+    });
+  </script>
+</body>
+</html>

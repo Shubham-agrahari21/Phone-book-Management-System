@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Edit Contact — PhoneBook Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="pb-body">
+  <div id="pbNavHost"></div>
+
+  <main class="pb-main d-flex align-items-center">
+    <div class="container">
+      <div class="pb-card pb-form-shell" style="max-width: 640px;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <span class="pb-hero-chip mb-2" id="editChip"><i class="fas fa-pen"></i> Update Entry</span>
+            <h3 class="text-white mb-0">Edit Contact</h3>
+          </div>
+          <a href="viewContact.html" class="pb-btn-ghost py-2 px-3"><i class="fas fa-arrow-left"></i> Back</a>
+        </div>
+
+        <div id="editAlertHost"></div>
+
+        <form id="editContactForm">
+          <div class="form-group">
+            <label class="pb-label">Contact Photo</label>
+            <div class="pb-photo-picker">
+              <div class="pb-photo-preview" id="editPhotoPreview"><i class="fas fa-camera"></i></div>
+              <div style="min-width: 0; flex: 1;">
+                <input type="file" id="editPhotoInput" accept="image/png,image/jpeg,image/gif,image/webp" class="form-control-file text-light small">
+                <div class="form-check mt-2 d-none" id="removePhotoWrap">
+                  <input class="form-check-input" type="checkbox" id="removePhotoCheck">
+                  <label class="form-check-label small" for="removePhotoCheck" style="color: var(--text-muted);">Remove current photo</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label class="pb-label" for="editName">Full Name</label>
+              <input name="name" type="text" class="form-control pb-input" id="editName" required>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="pb-label" for="editPhno">Phone Number</label>
+              <input name="phno" type="tel" inputmode="tel" class="form-control pb-input pb-mono" id="editPhno" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="pb-label" for="editEmail">Email Address</label>
+            <input name="email" type="email" class="form-control pb-input" id="editEmail" required>
+          </div>
+
+          <div class="form-group">
+            <label class="pb-label" for="editAbout">About / Notes</label>
+            <textarea rows="2" name="about" id="editAbout" class="form-control pb-input"></textarea>
+          </div>
+
+          <div class="pb-social-box mb-4">
+            <div class="pb-social-box-title"><i class="fas fa-share-alt"></i> Social Media Information</div>
+            <div class="form-row">
+              <div class="form-group col-md-6 mb-md-2">
+                <label class="pb-label" for="editWhatsapp"><i class="fab fa-whatsapp mr-1" style="color: #4ade80;"></i> WhatsApp</label>
+                <input name="whatsapp" type="text" class="form-control pb-input" id="editWhatsapp">
+              </div>
+              <div class="form-group col-md-6 mb-md-2">
+                <label class="pb-label" for="editLinkedin"><i class="fab fa-linkedin mr-1" style="color: #60a5fa;"></i> LinkedIn</label>
+                <input name="linkedin" type="text" class="form-control pb-input" id="editLinkedin">
+              </div>
+              <div class="form-group col-md-6 mb-0">
+                <label class="pb-label" for="editInstagram"><i class="fab fa-instagram mr-1" style="color: #f472b6;"></i> Instagram</label>
+                <input name="instagram" type="text" class="form-control pb-input" id="editInstagram">
+              </div>
+              <div class="form-group col-md-6 mb-0">
+                <label class="pb-label" for="editTwitter"><i class="fab fa-twitter mr-1" style="color: #38bdf8;"></i> X / Twitter</label>
+                <input name="twitter" type="text" class="form-control pb-input" id="editTwitter">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="pb-btn-primary btn-block py-2">
+            <i class="fas fa-check"></i> Update Contact
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div id="pbFooterHost"></div>
+
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+  <script>
+    PhoneBookApp.initPage();
+    var currentUser = PhoneBookApp.requireAuth();
+    var params = new URLSearchParams(window.location.search);
+    var cid = Number(params.get('cid'));
+    var contacts = PhoneBookApp.readJson(PhoneBookApp.CONTACTS_KEY, []);
+    var contact = currentUser ? contacts.find(function (c) { return c.id === cid && c.userId === currentUser.id; }) : null;
+
+    if (currentUser && !contact) {
+      PhoneBookApp.setFlash('danger', 'Contact not found.');
+      window.location.href = 'viewContact.html';
+    } else if (contact) {
+      document.getElementById('editChip').innerHTML = '<i class="fas fa-pen"></i> Update Entry #' + cid;
+      document.getElementById('editName').value = contact.name || '';
+      document.getElementById('editEmail').value = contact.email || '';
+      document.getElementById('editPhno').value = contact.phno || '';
+      document.getElementById('editAbout').value = contact.about || '';
+      document.getElementById('editWhatsapp').value = contact.whatsapp || '';
+      document.getElementById('editLinkedin').value = contact.linkedin || '';
+      document.getElementById('editInstagram').value = contact.instagram || '';
+      document.getElementById('editTwitter').value = contact.twitter || '';
+
+      var preview = document.getElementById('editPhotoPreview');
+      if (contact.image) {
+        preview.innerHTML = '<img src="' + PhoneBookApp.escapeHtml(contact.image) + '" alt="Photo">';
+        document.getElementById('removePhotoWrap').classList.remove('d-none');
+      }
+
+      var photoInput = document.getElementById('editPhotoInput');
+      photoInput.addEventListener('change', async function () {
+        try {
+          var dataUrl = await PhoneBookApp.readImageAsDataUrl(photoInput);
+          if (dataUrl) preview.innerHTML = '<img src="' + dataUrl + '" alt="Preview">';
+        } catch (err) {}
+      });
+
+      document.getElementById('editContactForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var alertHost = document.getElementById('editAlertHost');
+        var newImg = null;
+        try {
+          newImg = await PhoneBookApp.readImageAsDataUrl(photoInput);
+        } catch (err) {
+          alertHost.innerHTML = '<div class="pb-alert-danger mb-3">' + PhoneBookApp.escapeHtml(err.message) + '</div>';
+          return;
+        }
+        var removePhoto = document.getElementById('removePhotoCheck').checked;
+        contact.name = document.getElementById('editName').value.trim();
+        contact.email = document.getElementById('editEmail').value.trim();
+        contact.phno = document.getElementById('editPhno').value.trim();
+        contact.about = document.getElementById('editAbout').value.trim();
+        contact.whatsapp = document.getElementById('editWhatsapp').value.trim();
+        contact.linkedin = document.getElementById('editLinkedin').value.trim();
+        contact.instagram = document.getElementById('editInstagram').value.trim();
+        contact.twitter = document.getElementById('editTwitter').value.trim();
+        if (newImg) contact.image = newImg;
+        else if (removePhoto) contact.image = '';
+
+        PhoneBookApp.writeJson(PhoneBookApp.CONTACTS_KEY, contacts);
+        PhoneBookApp.setFlash('success', 'Your Contact Updated..');
+        window.location.href = 'viewContact.html';
+      });
+    }
+  </script>
+</body>
+</html>

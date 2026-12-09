@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Login — PhoneBook Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="pb-body">
+  <div id="pbNavHost"></div>
+
+  <main class="pb-main d-flex align-items-center">
+    <div class="container">
+      <div class="pb-card pb-auth-split">
+        <div class="row no-gutters">
+          <div class="col-md-5 pb-auth-aside">
+            <div>
+              <span class="pb-hero-chip"><i class="fas fa-shield-alt"></i> Protected Sign-In</span>
+              <h2 class="text-white mb-3">Access your private directory.</h2>
+              <p style="color: var(--text-muted); font-size: 0.94rem; line-height: 1.6;">
+                Protected with salted hashing, strong password rules, and failed-attempt lockout in this GitHub Pages interactive demo.
+              </p>
+            </div>
+            <div class="pt-4">
+              <div class="small" style="color: var(--text-muted);">New to PhoneBook?</div>
+              <a href="register.html" class="font-weight-bold" style="color: var(--accent-mint);">Create an account &rarr;</a>
+            </div>
+          </div>
+
+          <div class="col-md-7 p-4 p-md-5">
+            <h3 class="text-white mb-1">Sign In</h3>
+            <p class="mb-4" style="color: var(--text-muted); font-size: 0.92rem;">Enter your registered email and password.</p>
+
+            <div id="loginAlertHost"></div>
+
+            <form id="loginForm">
+              <div class="form-group">
+                <label class="pb-label" for="loginEmail">Email Address</label>
+                <input name="email" type="email" class="form-control pb-input" id="loginEmail" placeholder="you@example.com" required>
+              </div>
+              <div class="form-group mb-4">
+                <label class="pb-label" for="loginPassword">Password</label>
+                <div class="input-group">
+                  <input name="password" type="password" class="form-control pb-input" id="loginPassword" placeholder="Enter your password" required>
+                  <div class="input-group-append ml-2">
+                    <button type="button" class="pb-btn-ghost px-3" id="toggleLoginPwd" title="Show or hide password">
+                      <i class="far fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="pb-btn-primary btn-block py-2 mb-2">
+                <i class="fas fa-sign-in-alt"></i> Login to Directory
+              </button>
+              <button type="button" id="demoLoginBtn" class="pb-btn-ghost btn-block py-2">
+                <i class="fas fa-rocket"></i> Instant Demo Account (demo@phonebook.app)
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="pbFooterHost"></div>
+
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+  <script>
+    PhoneBookApp.initPage();
+    PhoneBookApp.consumeFlash('loginAlertHost');
+
+    document.getElementById('toggleLoginPwd').addEventListener('click', function () {
+      var input = document.getElementById('loginPassword');
+      var icon = this.querySelector('i');
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      icon.className = show ? 'far fa-eye-slash' : 'far fa-eye';
+    });
+
+    document.getElementById('demoLoginBtn').addEventListener('click', function () {
+      PhoneBookApp.seedDemoAccount();
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      var pwd = document.getElementById('loginPassword').value;
+      var alertHost = document.getElementById('loginAlertHost');
+      var locks = PhoneBookApp.readJson(PhoneBookApp.LOCK_KEY, {});
+      var state = locks[email];
+      var now = Date.now();
+      if (state && state.lockedUntil > now) {
+        var secs = Math.ceil((state.lockedUntil - now) / 1000);
+        alertHost.innerHTML = '<div class="pb-alert-danger mb-3"><i class="fas fa-exclamation-circle mr-2"></i>Too many failed attempts. Please wait ' + secs + ' seconds.</div>';
+        return;
+      }
+
+      var users = PhoneBookApp.readJson(PhoneBookApp.USERS_KEY, []);
+      var found = null;
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].email === email && await PhoneBookApp.verifyPassword(pwd, users[i].passwordHash)) {
+          found = users[i];
+          break;
+        }
+      }
+
+      if (found) {
+        delete locks[email];
+        PhoneBookApp.writeJson(PhoneBookApp.LOCK_KEY, locks);
+        PhoneBookApp.writeJson(PhoneBookApp.SESSION_KEY, { id: found.id, name: found.name, email: found.email });
+        window.location.href = 'index.html';
+      } else {
+        state = state || { count: 0, lockedUntil: 0 };
+        state.count++;
+        if (state.count >= 5) {
+          state.lockedUntil = now + 5 * 60 * 1000;
+          alertHost.innerHTML = '<div class="pb-alert-danger mb-3"><i class="fas fa-exclamation-circle mr-2"></i>Too many failed attempts. Temporarily locked for 300 seconds.</div>';
+        } else {
+          alertHost.innerHTML = '<div class="pb-alert-danger mb-3"><i class="fas fa-exclamation-circle mr-2"></i>Invalid email or password.</div>';
+        }
+        locks[email] = state;
+        PhoneBookApp.writeJson(PhoneBookApp.LOCK_KEY, locks);
+      }
+    });
+  </script>
+</body>
+</html>
