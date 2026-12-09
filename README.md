@@ -6,9 +6,7 @@ A secure Java Servlet & JSP web application with a MySQL backend for managing us
 
 - **Live Website (GitHub Pages)**: https://shubham-agrahari21.github.io/Phone-book-Management-System/
   - App Home: https://shubham-agrahari21.github.io/Phone-book-Management-System/docs/
-  - Register: https://shubham-agrahari21.github.io/Phone-book-Management-System/docs/register.html
-  - Login: https://shubham-agrahari21.github.io/Phone-book-Management-System/docs/login.html
-  - Directory: https://shubham-agrahari21.github.io/Phone-book-Management-System/docs/viewContact.html
+ 
 - **GitHub Repository**: https://github.com/Shubham-agrahari21/Phone-book-Management-System
 - **Clone URL**: `https://github.com/Shubham-agrahari21/Phone-book-Management-System.git`
 
